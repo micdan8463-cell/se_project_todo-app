@@ -1,38 +1,13 @@
-const initialTodos = [
-  {
-    id: "7cec7373-681b-49d9-b065-021d61a69d03",
-    name: "Read the sprint's theory",
-    completed: true,
-    date: new Date(),
-  },
-  {
-    id: "a7bfd5ef-37cc-4fa6-89f2-cac098a8aeba",
-    name: "Read project instructions",
-    completed: false,
-    date: new Date(),
-  },
-  {
-    id: "aa486839-63ab-437f-b8a2-29ab217dff4f",
-    name: "Complete project",
-    completed: false,
-    date: new Date(),
-  },
-];
-
-const validationConfig = {
-  formSelector: ".popup__form",
-  inputSelector: ".popup__input",
-  submitButtonSelector: ".popup__button",
-  errorClass: "popup__error_visible",
-  inputErrorClass: "popup__input_type_error",
-  inactiveButtonClass: "button_disabled",
-};
+import { v4 as uuidv4 } from "https://jspm.dev/uuid";
+import { initialTodos, validationConfig } from "../utils/constants.js";
+import Todo from "../components/Todo.js";
+import FormValidation from "../components/FormValidation.js"; 
 
 const addTodoButton = document.querySelector(".button_action_add");
 const addTodoPopup = document.querySelector("#add-todo-popup");
 const addTodoForm = addTodoPopup.querySelector(".popup__form");
 const addTodoCloseBtn = addTodoPopup.querySelector(".popup__close");
-const todoTemplate = document.querySelector("#todo-template");
+/* const todoTemplate = document.querySelector("#todo-template"); > remove*/
 const todosList = document.querySelector(".todos__list");
 
 const openModal = (modal) => {
@@ -45,7 +20,9 @@ const closeModal = (modal) => {
 
 // The logic in this function should all be handled in the Todo class.
 const generateTodo = (data) => {
-  const todoElement = todoTemplate.content
+  const todo = new Todo(data, "#todo-template");
+  const todoElement = todo.getView();
+  /* const todoElement = todoTemplate.content
     .querySelector(".todo")
     .cloneNode(true);
   const todoNameEl = todoElement.querySelector(".todo__name");
@@ -62,6 +39,8 @@ const generateTodo = (data) => {
   todoCheckboxEl.id = `todo-${data.id}`;
   todoLabel.setAttribute("for", `todo-${data.id}`);
 
+ // date to move to todo.js
+
   // If a due date has been set, parsing this it with `new Date` will return a
   // number. If so, we display a string version of the due date in the todo.
   const dueDate = new Date(data.date);
@@ -75,9 +54,9 @@ const generateTodo = (data) => {
 
   todoDeleteBtn.addEventListener("click", () => {
     todoElement.remove();
-  });
+  }); 
 
-  return todoElement;
+  return todoElement; */
 };
 
 addTodoButton.addEventListener("click", () => {
@@ -97,6 +76,7 @@ addTodoForm.addEventListener("submit", (evt) => {
   const date = new Date(dateInput);
   date.setMinutes(date.getMinutes() + date.getTimezoneOffset());
 
+  const id = uuidv4();
   const values = { name, date };
   const todo = generateTodo(values);
   todosList.append(todo);
@@ -107,3 +87,6 @@ initialTodos.forEach((item) => {
   const todo = generateTodo(item);
   todosList.append(todo);
 });
+
+const newTodoValidator = new FormValidation(validationConfig, addTodoForm);
+newTodoValidator.enableValidation();
